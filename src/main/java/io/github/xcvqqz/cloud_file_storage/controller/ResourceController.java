@@ -27,7 +27,7 @@ public class ResourceController {
     private final MoveOrRenameResourceService moveOrRenameResourceService;
     private final UploadResourceService uploadResourceService;
     private final SearchResourceService searchResourceService;
-
+    private final DeleteResourceService deleteResourcesService;
 
 
     @GetMapping
@@ -72,14 +72,10 @@ public class ResourceController {
         return ResponseEntity.status(HttpStatus.OK).body(searchResourceService.search(query));
     }
 
-
-
-//
-//    @DeleteMapping
-//    public ResponseEntity<Void> deleteResource(){
-//        return ResponseEntity.noContent(minioService.)
-//    }
-
-
+    @DeleteMapping
+    public ResponseEntity<Void> deleteResource(@ModelAttribute ResourceRequest request){
+        deleteResourcesService.delete(request);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
 
 }

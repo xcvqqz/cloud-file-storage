@@ -215,6 +215,43 @@ public class MinioStorage implements ObjectStorage {
     }
 
     @Override
+    public void deleteDir(String dirPath) {
+
+        try{
+            Iterable<Result<Item>> results = minioClient.listObjects(
+                    ListObjectsArgs.builder()
+                            .bucket(BUCKET_NAME)
+                            .prefix(dirPath)
+                            .recursive(true)
+                            .build()
+            );
+
+            for(Result<Item> result :  results){
+                Item item = result.get();
+                deleteObject(item.objectName());
+            }
+            deleteObject(dirPath);
+
+        } catch (Exception e){
+            throw new StorageException("произошла ошибка при удалении папки по пути: " + dirPath, e);
+        }
+    }
+
+    public void deleteObject(String objectPath) {
+
+        try {
+            minioClient.removeObject(
+                    RemoveObjectArgs.builder()
+                            .bucket(BUCKET_NAME)
+                            .object(objectPath)
+                            .build()
+            );
+        } catch (Exception e){
+            throw new StorageException("Failed to delete object: " + objectPath, e);
+        }
+    }
+
+    @Override
     public Resource downloadDirectory(String path) {
 
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
