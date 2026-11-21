@@ -1,6 +1,7 @@
 package io.github.xcvqqz.cloud_file_storage.storage;
 
 
+import io.github.xcvqqz.cloud_file_storage.configuration.MinioConfig;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.DirectoryResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.FileResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.ResourceResponse;
@@ -41,8 +42,6 @@ import static io.github.xcvqqz.cloud_file_storage.entity.ResourceType.FILE;
 @Component
 public class MinioStorage implements ObjectStorage {
 
-    private static final String BUCKET_NAME = "user-files";
-
     private static final String DIRECTORY_NOT_FOUND_MESSAGE =
             "The folder at the specified path was not found." +
                     " Please check that the folder exists or that the path was entered correctly";
@@ -50,7 +49,26 @@ public class MinioStorage implements ObjectStorage {
     private static final String FILE_NOT_FOUND_MESSAGE = "The file at the specified path was not found. " +
             "Please check that the file exists or that the path was entered correctly";
 
+    private static final String MOVE_FILE_EXCEPTION_MESSAGE = "an error occurred while renaming the file";
+    private static final String MOVE_DIRECTORY_EXCEPTION_MESSAGE = "Failed to move directory from %s to %s";
+    private static final String UPLOAD_EXCEPTION_MESSAGE = "Failed to upload file: ";
+    private static final String RESOURCE_NOT_FOUND_MESSAGE = "Resource not found: ";
+    private static final String DOWNLOAD_FAILED_MESSAGE = "Failed to download resource: ";
+    private static final String DELETE_DIR_ERROR_MESSAGE = "an error occurred while deleting the folder at path: ";
+    private static final String DELETE_OBJECT_ERROR_MESSAGE = "Failed to delete object: ";
+    private static final String GET_DIR_INFO_FAILED_MESSAGE = "Failed to get directory info: ";
+    private static final String GET_FILE_INFO_FAILED_MESSAGE = "Failed to get file information";
+    public static final String RESOURCE_AVAILABILITY_RETRIEVAL_ERROR = "An error occurred while retrieving information about the availability (boolean) of the resource";
+    public static final String FILE_EXIST_INFO_RETRIEVAL_FAILED = "Failed to get file exist information";
+    public static final String DIRECTORY_CREATION_FAILED = "Failed to create directory: ";
+    public static final String NO_RESOURCES_FOUND =
+            "No resources were found for your request, please try searching for your resource using a different keyword";
+    public static final String RESOURCE_LIST_RETRIEVAL_ERROR_TEMPLATE =
+            "An error occurred while retrieving the list of resources for the request - '%s' , please try again";
+    public static final String FILE_OR_DIRECTORY_OPERATION_ERROR_TEMPLATE =
+            "An error occurred while working with a file or directory%s";
 
+    private final MinioConfig minioConfig;
     private final ResourceMapper resourceMapper;
     private final MinioClient minioClient;
 
@@ -63,19 +81,19 @@ public class MinioStorage implements ObjectStorage {
                 getFileInfo(path);
     }
 
-
-    public  FileResponse moveFile(String from, String to) {
+    @Override
+    public FileResponse moveFile(String from, String to) {
 
         StatObjectResponse response;
 
         try {
              minioClient.copyObject(
                     CopyObjectArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .object(to)
                             .source(
                                     CopySource.builder()
-                                            .bucket(BUCKET_NAME)
+                                            .bucket(minioConfig.getBucket())
                                             .object(from)
                                             .build()
                             )
@@ -84,30 +102,31 @@ public class MinioStorage implements ObjectStorage {
 
             response = minioClient.statObject(
                     StatObjectArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .object(to)
                             .build()
             );
 
             minioClient.removeObject(
                     RemoveObjectArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .object(from)
                             .build()
             );
 
         } catch (Exception e){
-            throw new StorageException("произошла ошибка при изменение имени файла", e);
+            throw new StorageException(MOVE_FILE_EXCEPTION_MESSAGE, e);
         }
         return resourceMapper.toFileResponse(to, response);
     }
 
+    @Override
     public DirectoryResponse moveDirectory(String from, String to)  {
 
         try {
             Iterable<Result<Item>> results = minioClient.listObjects(
                     ListObjectsArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .prefix(from)
                             .recursive(true)
                             .build()
@@ -125,11 +144,11 @@ public class MinioStorage implements ObjectStorage {
 
                 minioClient.copyObject(
                         CopyObjectArgs.builder()
-                                .bucket(BUCKET_NAME)
+                                .bucket(minioConfig.getBucket())
                                 .object(targetObject)
                                 .source(
                                         CopySource.builder()
-                                                .bucket(BUCKET_NAME)
+                                                .bucket(minioConfig.getBucket())
                                                 .object(sourceObject)
                                                 .build()
                                 )
@@ -140,7 +159,7 @@ public class MinioStorage implements ObjectStorage {
 
             results = minioClient.listObjects(
                     ListObjectsArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .prefix(from)
                             .recursive(true)
                             .build()
@@ -152,16 +171,15 @@ public class MinioStorage implements ObjectStorage {
 
                 minioClient.removeObject(
                         RemoveObjectArgs.builder()
-                                .bucket(BUCKET_NAME)
+                                .bucket(minioConfig.getBucket())
                                 .object(objectName)
                                 .build()
                 );
             }
 
         } catch (Exception e) {
-
             throw new StorageException(
-                    "Failed to move directory from " + from + " to " + to,
+                    String.format(MOVE_DIRECTORY_EXCEPTION_MESSAGE, from, to),
                     e
             );
         }
@@ -176,7 +194,7 @@ public class MinioStorage implements ObjectStorage {
         try {
            minioClient.putObject(PutObjectArgs
                     .builder()
-                    .bucket(BUCKET_NAME)
+                    .bucket(minioConfig.getBucket())
                     .object(resourcePath)
                     .stream(
                             file.getInputStream(),
@@ -187,30 +205,28 @@ public class MinioStorage implements ObjectStorage {
                     .build());
 
         } catch (Exception e){
-            throw new StorageException("Failed to upload file: " + file.getOriginalFilename(), e);
+            throw new StorageException(UPLOAD_EXCEPTION_MESSAGE + file.getOriginalFilename(), e);
         }
     }
-
-
 
     @Override
     public Resource downloadFile(String path){
             try{
                 InputStream inputStream = minioClient.getObject(
                         GetObjectArgs.builder()
-                                .bucket(BUCKET_NAME)
+                                .bucket(minioConfig.getBucket())
                                 .object(path)
                                 .build()
                 );
                 return new InputStreamResource(inputStream);
             } catch (ErrorResponseException e) {
                 if ("NoSuchKey".equals(e.errorResponse().code())) {
-                    throw new ResourceNotFoundException("Resource not found: " + path);
+                    throw new ResourceNotFoundException(RESOURCE_NOT_FOUND_MESSAGE + path);
                 }
-                throw new StorageException("Failed to download resource: " + path, e);
+                throw new StorageException(DOWNLOAD_FAILED_MESSAGE + path, e);
 
             } catch (Exception e){
-                throw new StorageException("Failed to download resource: " + path, e);
+                throw new StorageException(DOWNLOAD_FAILED_MESSAGE + path, e);
             }
     }
 
@@ -220,7 +236,7 @@ public class MinioStorage implements ObjectStorage {
         try{
             Iterable<Result<Item>> results = minioClient.listObjects(
                     ListObjectsArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .prefix(dirPath)
                             .recursive(true)
                             .build()
@@ -233,21 +249,22 @@ public class MinioStorage implements ObjectStorage {
             deleteObject(dirPath);
 
         } catch (Exception e){
-            throw new StorageException("произошла ошибка при удалении папки по пути: " + dirPath, e);
+            throw new StorageException(DELETE_DIR_ERROR_MESSAGE + dirPath, e);
         }
     }
 
+    @Override
     public void deleteObject(String objectPath) {
 
         try {
             minioClient.removeObject(
                     RemoveObjectArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .object(objectPath)
                             .build()
             );
         } catch (Exception e){
-            throw new StorageException("Failed to delete object: " + objectPath, e);
+            throw new StorageException(DELETE_OBJECT_ERROR_MESSAGE + objectPath, e);
         }
     }
 
@@ -260,7 +277,7 @@ public class MinioStorage implements ObjectStorage {
 
            Iterable<Result<Item>> results = minioClient.listObjects(
                    ListObjectsArgs.builder()
-                           .bucket(BUCKET_NAME)
+                           .bucket(minioConfig.getBucket())
                            .prefix(path)
                            .recursive(true)
                            .build()
@@ -268,7 +285,7 @@ public class MinioStorage implements ObjectStorage {
 
            if (!results.iterator().hasNext()) {
                throw new ResourceNotFoundException(
-                       DIRECTORY_NOT_FOUND_MESSAGE         //нужно изменить!!!!!!!!!!!!!!!!!!!!
+                       DIRECTORY_NOT_FOUND_MESSAGE
                );
            }
 
@@ -293,7 +310,7 @@ public class MinioStorage implements ObjectStorage {
        } catch (ResourceNotFoundException e){
            throw e;
        } catch (Exception e){
-           throw new StorageException("Failed to download resource: " + path, e);
+           throw new StorageException(DOWNLOAD_FAILED_MESSAGE + path, e);
        }
         return new ByteArrayResource(byteArrayOutputStream.toByteArray());
     }
@@ -304,7 +321,7 @@ public class MinioStorage implements ObjectStorage {
         try {
             Iterable<Result<Item>> results = minioClient.listObjects(
                     ListObjectsArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .prefix(path)
                             .recursive(false)
                             .maxKeys(1)
@@ -325,11 +342,12 @@ public class MinioStorage implements ObjectStorage {
         } catch (ResourceNotFoundException e){
             throw e;
         } catch (Exception e){
-            throw new StorageException("Failed to get directory info: ", e);
+            throw new StorageException(GET_DIR_INFO_FAILED_MESSAGE, e);
         }
 
     }
 
+    @Override
     public List<ResourceResponse> getContentByDirectory(String path)  {
 
         List<ResourceResponse> resources;
@@ -337,7 +355,7 @@ public class MinioStorage implements ObjectStorage {
         try {
             Iterable<Result<Item>> results = minioClient.listObjects(
                     ListObjectsArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .prefix(path)
                             .recursive(false)
                             .build()
@@ -389,7 +407,7 @@ public class MinioStorage implements ObjectStorage {
         try {
             StatObjectResponse response = minioClient.statObject(
                     StatObjectArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .object(path)
                             .build()
             );
@@ -400,13 +418,14 @@ public class MinioStorage implements ObjectStorage {
             if ("NoSuchKey".equals(e.errorResponse().code())) {
                 throw new ResourceNotFoundException(FILE_NOT_FOUND_MESSAGE);
             }
-            throw new StorageException("Failed to get file information");
+            throw new StorageException(GET_FILE_INFO_FAILED_MESSAGE);
 
         } catch (Exception e) {
-            throw new StorageException("Failed to get file information", e);
+            throw new StorageException(GET_FILE_INFO_FAILED_MESSAGE, e);
         }
     }
 
+    @Override
     public boolean resourceExists(String resourcePath){
         if(resourcePath.endsWith("/")){
             return directoryExists(resourcePath);
@@ -419,7 +438,7 @@ public class MinioStorage implements ObjectStorage {
         try {
             minioClient.statObject(
                     StatObjectArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .object(filePath)
                             .build()
             );
@@ -428,18 +447,19 @@ public class MinioStorage implements ObjectStorage {
             if ("NoSuchKey".equals(e.errorResponse().code())) {
                 return false;
             }
-            throw new StorageException("An error occurred while retrieving information about the availability (boolean) of the resource");
+            throw new StorageException(RESOURCE_AVAILABILITY_RETRIEVAL_ERROR);
         } catch (Exception e) {
-            throw new StorageException("Failed to get file exist information", e);
+            throw new StorageException(FILE_EXIST_INFO_RETRIEVAL_FAILED, e);
         }
     }
 
+    @Override
     public DirectoryResponse createDirectory(String path) {
 
         try {
           minioClient.putObject(
                     PutObjectArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .object(path)
                             .stream(
                                     new ByteArrayInputStream(new byte[0]),
@@ -452,17 +472,18 @@ public class MinioStorage implements ObjectStorage {
 
         } catch (Exception e) {
             throw new StorageException(
-                    "Failed to create directory: " + path,
+                    DIRECTORY_CREATION_FAILED + path,
                     e
             );
         }
     }
 
+    @Override
     public List<ResourceResponse> searchResources(String query, String userRoot)  {
         try {
             Iterable<Result<Item>> results = minioClient.listObjects(
                     ListObjectsArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .prefix(userRoot)
                             .recursive(true)
                             .build()
@@ -501,14 +522,14 @@ public class MinioStorage implements ObjectStorage {
                 }
             }
             if (foundResources.isEmpty()) {
-                throw new ResourceNotFoundException("No resources were found for your request, please try searching for your resource using a different keyword");
+                throw new ResourceNotFoundException(NO_RESOURCES_FOUND);
             }
             return foundResources;
 
         } catch (ResourceNotFoundException e){
             throw e;
         } catch (Exception e) {
-            throw new StorageException("An error occurred while retrieving the list of resources for the request - '" + query + "' , please try again", e);
+            throw new StorageException(String.format(RESOURCE_LIST_RETRIEVAL_ERROR_TEMPLATE, query), e);
         }
     }
 
@@ -517,7 +538,7 @@ public class MinioStorage implements ObjectStorage {
         try {
             Iterable<Result<Item>> results = minioClient.listObjects(
                     ListObjectsArgs.builder()
-                            .bucket(BUCKET_NAME)
+                            .bucket(minioConfig.getBucket())
                             .prefix(directoryPath)
                             .recursive(false)
                             .maxKeys(1)
@@ -526,22 +547,7 @@ public class MinioStorage implements ObjectStorage {
             return results.iterator().hasNext();
         } catch (Exception e) {
             log.error("An error occurred while checking the uniqueness of the directory");
-            throw new StorageException("An error occurred while working with a file or directory" + directoryPath, e);
-        }
-    }
-
-
-    @Override
-    public boolean bucketExist(String bucketName) {
-        try {
-           return minioClient.bucketExists(
-                    BucketExistsArgs
-                            .builder()
-                            .bucket(bucketName)
-                            .build()
-            );
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
+            throw new StorageException(String.format(FILE_OR_DIRECTORY_OPERATION_ERROR_TEMPLATE, directoryPath), e);
         }
     }
 }

@@ -4,6 +4,12 @@ plugins {
     id("io.spring.dependency-management") version "1.1.5"
 }
 
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
 group = "io.github.xcvqqz"
 version = "1.0-SNAPSHOT"
 

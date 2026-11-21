@@ -1,8 +1,5 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/testdb
-    username: test
-    password: test
     driver-class-name: org.postgresql.Driver
 
     hikari:
@@ -11,9 +8,10 @@ spring:
       connection-timeout: 20000
       idle-timeout: 300000
 
+
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
 
     properties:
       hibernate:
@@ -23,8 +21,20 @@ spring:
         generate_statistics: false
     show-sql: true
 
-  flyway:
-    enabled: false
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+minio:
+  access-key: test-access-key
+  secret-key: test-secret-key
+  endpoint: http://localhost:9000
+  bucket: test-bucket
+
+app:
+  admin:
+    name: test-admin
+    password: test-password
 
 logging:
   level:

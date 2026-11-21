@@ -18,9 +18,12 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class MoveOrRenameResourceService {
 
+    private final static String BAD_REQUEST_MESSAGE = "source path and target path must be different";
+    private final static String RESOURCE_ALREADY_EXISTS_MESSAGE = "The resource at path \"to\" already exists, conflict";
+    private final static String STORAGE_EXCEPTION_MESSAGE = "failed to move or rename the object";
+
     private final MinioStorage minioStorage;
     private final ResourcePathResolver pathResolver;
-    private final GetResourceInfoService getResourceInfoService;
     private final ResourcePathValidator resourcePathValidator;
 
     public ResourceResponse moveOrRename(ResourceRequest from, ResourceRequest to){
@@ -34,13 +37,13 @@ public class MoveOrRenameResourceService {
         ResourceResponse response;
 
         if(fromPath.equals(toPath)){
-            throw new BadRequestException("путь source и путь target должны быть разными");
+            throw new BadRequestException(BAD_REQUEST_MESSAGE);
         }
 
         ResourceResponse source = minioStorage.getResourceInfo(fromPath);
 
         if(minioStorage.resourceExists(toPath)){
-            throw new ResourceAlreadyExistsException("The resource at path \"to\" already exists, conflict");
+            throw new ResourceAlreadyExistsException(RESOURCE_ALREADY_EXISTS_MESSAGE);
         }
 
         if(ResourceType.FILE.equals(source.getType())){
@@ -48,7 +51,7 @@ public class MoveOrRenameResourceService {
         } else if (ResourceType.DIRECTORY.equals(source.getType())){
             response = minioStorage.moveDirectory(fromPath, toPath);
         } else {
-            throw new StorageException("не получилось осуществить перемещение или переименование объекта");
+            throw new StorageException(STORAGE_EXCEPTION_MESSAGE);
         }
         return response;
     }

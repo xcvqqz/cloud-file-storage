@@ -20,21 +20,10 @@ public class SearchResourceService {
     private final MinioStorage minioStorage;
     private final ResourcePathResolver pathResolver;
 
-    private final UserService userService;
-
-
     public List<ResourceResponse> search(ResourceRequest request) {
 
-        String requestPath = request.path();
-
-        return minioStorage.searchResources(requestPath, getResolvePrefix());
-
+        String path = request.path();
+        String resolvePrefix = pathResolver.resolve(request).substring(0, path.indexOf("/") + 1);
+        return minioStorage.searchResources(path, resolvePrefix);
     }
-
-    private String getResolvePrefix(){
-        return String.format("user-%d-files/", userService.getCurrentUserId());
-    }
-
-
-
 }

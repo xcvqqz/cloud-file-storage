@@ -18,6 +18,7 @@ public class ResourcePathValidator {
     private static final String NOT_NULL_MESSAGE = "The path cannot be empty or null";
     private static final String LONG_PATH_LENGTH_MESSAGE = "Path is too long";
     private static final String DOUBLE_SLASHES_MESSAGE = "The path cannot contain double slashes //";
+    private static final String BACK_SLASHES_MESSAGE = "The path cannot contain back slashes";
     private static final String STARTS_SLASHES_MESSAGE = "Path must not start with '/'";
     private static final String INVALID_PATH_MESSAGE = "Path contains invalid characters";
     private static final String INVALID_SEGMENT_MESSAGE = "Path must not contain '.' or '..' segments";
@@ -29,6 +30,7 @@ public class ResourcePathValidator {
         validateNotNull(requestPath);
         validatePathLength(requestPath);
         validateDoubleSlashes(requestPath);
+        validateBackslash(requestPath);
         validateStartsSlashes(requestPath);
         validateSegments(requestPath);
         validateInvalidCharacters(requestPath);
@@ -49,6 +51,12 @@ public class ResourcePathValidator {
     private void validateDoubleSlashes(String path) {
         if(path.contains("//")){
             throw new BadRequestException(DOUBLE_SLASHES_MESSAGE);
+        }
+    }
+
+    private void validateBackslash(String path) {
+        if(path.contains("\\")){
+            throw new BadRequestException(BACK_SLASHES_MESSAGE);
         }
     }
 

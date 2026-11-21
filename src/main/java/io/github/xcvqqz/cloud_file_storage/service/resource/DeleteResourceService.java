@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 public class DeleteResourceService {
 
     private final MinioStorage minioStorage;
-    private final GetResourceInfoService getResourceInfoService;
     private final ResourcePathResolver pathResolver;
     private final ResourcePathValidator resourcePathValidator;
 
@@ -24,7 +23,7 @@ public class DeleteResourceService {
         resourcePathValidator.validate(request);
         String path = pathResolver.resolve(request);
 
-        ResourceResponse response = getResourceInfoService.getResourceInfo(request);
+        ResourceResponse response = minioStorage.getResourceInfo(path);
 
         if(response.getType() == ResourceType.DIRECTORY){
             minioStorage.deleteDir(path);

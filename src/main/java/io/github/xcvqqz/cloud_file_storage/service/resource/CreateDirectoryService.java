@@ -1,9 +1,8 @@
-package io.github.xcvqqz.cloud_file_storage.service.directory;
+package io.github.xcvqqz.cloud_file_storage.service.resource;
 
 
 import io.github.xcvqqz.cloud_file_storage.dto.request.ResourceRequest;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.DirectoryResponse;
-import io.github.xcvqqz.cloud_file_storage.dto.response.resource.ResourceResponse;
 import io.github.xcvqqz.cloud_file_storage.exception.ResourceAlreadyExistsException;
 import io.github.xcvqqz.cloud_file_storage.resolver.ResourcePathResolver;
 import io.github.xcvqqz.cloud_file_storage.storage.MinioStorage;
@@ -13,7 +12,10 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class CreateDirectoryService {
+public class CreateDirectoryService {   //+
+
+    private static final String FOLDER_ALREADY_EXISTS_MSG =
+            "folder with name %s already exists. Conflict";
 
     private final MinioStorage minioStorage;
     private final ResourcePathResolver pathResolver;
@@ -27,7 +29,8 @@ public class CreateDirectoryService {
         path = path.endsWith("/") ? path : path + "/";
 
         if (minioStorage.resourceExists(path)){
-            throw new ResourceAlreadyExistsException("папка с именем " + path.substring(path.indexOf("/")+1) + " уже существует. Конфликт");
+            throw new ResourceAlreadyExistsException(
+                    String.format(FOLDER_ALREADY_EXISTS_MSG, path.substring(path.indexOf("/")+1)));
         }
 
         return minioStorage.createDirectory(path);

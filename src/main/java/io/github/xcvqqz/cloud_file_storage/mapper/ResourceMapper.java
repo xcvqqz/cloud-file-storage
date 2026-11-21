@@ -5,10 +5,6 @@ import java.util.*;
 
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.DirectoryResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.FileResponse;
-import io.github.xcvqqz.cloud_file_storage.dto.response.resource.ResourceResponse;
-import io.github.xcvqqz.cloud_file_storage.entity.ResourceType;
-import io.github.xcvqqz.cloud_file_storage.exception.StorageException;
-import io.minio.Result;
 import io.minio.StatObjectResponse;
 import io.minio.messages.Item;
 import org.mapstruct.Mapper;
@@ -17,9 +13,6 @@ import org.mapstruct.Named;
 
 @Mapper(componentModel = "spring")
 public interface ResourceMapper {
-
-
-    ResourceResponse ToResourceResponse(StatObjectResponse statObjectResponse);
 
     @Mapping(target = "name", source = "path", qualifiedByName = "fileName")
     @Mapping(target = "path", source = "path", qualifiedByName = "parentPath")

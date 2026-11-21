@@ -4,13 +4,12 @@ package io.github.xcvqqz.cloud_file_storage.controller;
 import io.github.xcvqqz.cloud_file_storage.dto.request.ResourceRequest;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.DirectoryResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.ResourceResponse;
-import io.github.xcvqqz.cloud_file_storage.service.directory.CreateDirectoryService;
-import io.github.xcvqqz.cloud_file_storage.service.directory.GetDirectoryContentsService;
+import io.github.xcvqqz.cloud_file_storage.service.resource.CreateDirectoryService;
+import io.github.xcvqqz.cloud_file_storage.service.resource.GetDirectoryContentsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 

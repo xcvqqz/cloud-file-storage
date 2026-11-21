@@ -1,6 +1,7 @@
 package io.github.xcvqqz.cloud_file_storage.storage;
 
 
+import io.github.xcvqqz.cloud_file_storage.dto.response.resource.DirectoryResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.FileResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.ResourceResponse;
 import io.minio.errors.*;
@@ -10,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
+import java.util.List;
 
 public interface ObjectStorage {
 
@@ -19,11 +21,18 @@ public interface ObjectStorage {
 
     void upload(String resourcePath, MultipartFile multipartFile);
 
-    boolean bucketExist(String bucketName);
+    DirectoryResponse createDirectory(String path);
 
     Resource downloadFile(String path);
 
-    void deleteObject(String filePath) throws ServerException, InsufficientDataException, ErrorResponseException, IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException, InternalException;
+    List<ResourceResponse> getContentByDirectory(String path);
+
+    List<ResourceResponse> searchResources(String query, String userRoot);
+
+    DirectoryResponse moveDirectory(String from, String to);
+    FileResponse moveFile(String from, String to);
+
+    void deleteObject(String filePath);
 
     void deleteDir(String dirPath);
 

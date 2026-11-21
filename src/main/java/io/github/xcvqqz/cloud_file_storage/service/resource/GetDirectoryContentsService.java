@@ -1,10 +1,8 @@
-package io.github.xcvqqz.cloud_file_storage.service.directory;
+package io.github.xcvqqz.cloud_file_storage.service.resource;
 
 
 import io.github.xcvqqz.cloud_file_storage.dto.request.ResourceRequest;
-import io.github.xcvqqz.cloud_file_storage.dto.response.resource.DirectoryResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.ResourceResponse;
-import io.github.xcvqqz.cloud_file_storage.exception.ResourceAlreadyExistsException;
 import io.github.xcvqqz.cloud_file_storage.resolver.ResourcePathResolver;
 import io.github.xcvqqz.cloud_file_storage.storage.MinioStorage;
 import io.github.xcvqqz.cloud_file_storage.validator.ResourcePathValidator;
