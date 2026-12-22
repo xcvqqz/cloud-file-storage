@@ -21,7 +21,7 @@ public class DownloadResourceService {
 
         resourcePathValidator.validate(request);
 
-        String path = pathResolver.resolve(request);
+        String path = pathResolver.resolve(request.path());
 
         return path.endsWith("/")
                 ? minioStorage.downloadDirectory(path)

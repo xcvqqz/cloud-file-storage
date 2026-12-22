@@ -23,7 +23,7 @@ public class GetDirectoryContentsService {
 
         pathValidator.validate(request);
 
-        String path = pathResolver.resolve(request);
+        String path = pathResolver.resolve(request.path());
         path = path.endsWith("/") ? path : path + "/";
 
         return minioStorage.getContentByDirectory(path);

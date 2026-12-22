@@ -20,10 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class AuthenticationService {
 
-    private static final String PASSWORD_MISS_MATCH_ERROR = "password and confirm password dont match";
-    private static final String USER_ALREADY_EXIST_MESSAGE = "A user with this name is already exist";
-    private static final String DATABASE_ERROR_MESSAGE = "Database error: %s";
-
     private final AuthMapper authMapper;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
@@ -33,7 +29,7 @@ public class AuthenticationService {
 
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        authenticationRequest.name(),
+                        authenticationRequest.username(),
                         authenticationRequest.password()
                 ));
 

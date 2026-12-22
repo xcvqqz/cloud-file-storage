@@ -34,10 +34,12 @@ public class ResourcePathValidator {
         validateStartsSlashes(requestPath);
         validateSegments(requestPath);
         validateInvalidCharacters(requestPath);
+
+
     }
 
     private void validateNotNull(String path) {
-        if (path == null || path.isBlank()) {
+        if (path == null) {
             throw new BadRequestException(NOT_NULL_MESSAGE);
         }
     }

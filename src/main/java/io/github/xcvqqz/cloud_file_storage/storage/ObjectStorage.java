@@ -19,7 +19,7 @@ public interface ObjectStorage {
 
     ResourceResponse getResourceInfo(String path);
 
-    void upload(String resourcePath, MultipartFile multipartFile);
+    FileResponse upload(String resourcePath, MultipartFile multipartFile);
 
     DirectoryResponse createDirectory(String path);
 

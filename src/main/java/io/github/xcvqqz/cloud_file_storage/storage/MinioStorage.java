@@ -5,7 +5,6 @@ import io.github.xcvqqz.cloud_file_storage.configuration.MinioConfig;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.DirectoryResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.FileResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.ResourceResponse;
-import io.github.xcvqqz.cloud_file_storage.entity.ResourceType;
 import io.github.xcvqqz.cloud_file_storage.exception.ResourceNotFoundException;
 import io.github.xcvqqz.cloud_file_storage.exception.StorageException;
 import io.github.xcvqqz.cloud_file_storage.mapper.ResourceMapper;
@@ -87,7 +86,7 @@ public class MinioStorage implements ObjectStorage {
         StatObjectResponse response;
 
         try {
-             minioClient.copyObject(
+            minioClient.copyObject(
                     CopyObjectArgs.builder()
                             .bucket(minioConfig.getBucket())
                             .object(to)
@@ -114,14 +113,14 @@ public class MinioStorage implements ObjectStorage {
                             .build()
             );
 
-        } catch (Exception e){
+        } catch (Exception e) {
             throw new StorageException(MOVE_FILE_EXCEPTION_MESSAGE, e);
         }
         return resourceMapper.toFileResponse(to, response);
     }
 
     @Override
-    public DirectoryResponse moveDirectory(String from, String to)  {
+    public DirectoryResponse moveDirectory(String from, String to) {
 
         try {
             Iterable<Result<Item>> results = minioClient.listObjects(
@@ -155,7 +154,7 @@ public class MinioStorage implements ObjectStorage {
                                 .build()
                 );
             }
-            
+
 
             results = minioClient.listObjects(
                     ListObjectsArgs.builder()
@@ -189,10 +188,10 @@ public class MinioStorage implements ObjectStorage {
 
 
     @Override
-    public void upload(String resourcePath, MultipartFile file) {
+    public FileResponse upload(String resourcePath, MultipartFile file) {
 
         try {
-           minioClient.putObject(PutObjectArgs
+            minioClient.putObject(PutObjectArgs
                     .builder()
                     .bucket(minioConfig.getBucket())
                     .object(resourcePath)
@@ -204,36 +203,45 @@ public class MinioStorage implements ObjectStorage {
                     .contentType(file.getContentType())
                     .build());
 
-        } catch (Exception e){
+            StatObjectResponse response = minioClient.statObject(
+                    StatObjectArgs.builder()
+                            .bucket(minioConfig.getBucket())
+                            .object(resourcePath)
+                            .build());
+
+            return resourceMapper.toFileResponse(resourcePath, response);
+
+
+        } catch (Exception e) {
             throw new StorageException(UPLOAD_EXCEPTION_MESSAGE + file.getOriginalFilename(), e);
         }
     }
 
     @Override
-    public Resource downloadFile(String path){
-            try{
-                InputStream inputStream = minioClient.getObject(
-                        GetObjectArgs.builder()
-                                .bucket(minioConfig.getBucket())
-                                .object(path)
-                                .build()
-                );
-                return new InputStreamResource(inputStream);
-            } catch (ErrorResponseException e) {
-                if ("NoSuchKey".equals(e.errorResponse().code())) {
-                    throw new ResourceNotFoundException(RESOURCE_NOT_FOUND_MESSAGE + path);
-                }
-                throw new StorageException(DOWNLOAD_FAILED_MESSAGE + path, e);
-
-            } catch (Exception e){
-                throw new StorageException(DOWNLOAD_FAILED_MESSAGE + path, e);
+    public Resource downloadFile(String path) {
+        try {
+            InputStream inputStream = minioClient.getObject(
+                    GetObjectArgs.builder()
+                            .bucket(minioConfig.getBucket())
+                            .object(path)
+                            .build()
+            );
+            return new InputStreamResource(inputStream);
+        } catch (ErrorResponseException e) {
+            if ("NoSuchKey".equals(e.errorResponse().code())) {
+                throw new ResourceNotFoundException(RESOURCE_NOT_FOUND_MESSAGE + path);
             }
+            throw new StorageException(DOWNLOAD_FAILED_MESSAGE + path, e);
+
+        } catch (Exception e) {
+            throw new StorageException(DOWNLOAD_FAILED_MESSAGE + path, e);
+        }
     }
 
     @Override
     public void deleteDir(String dirPath) {
 
-        try{
+        try {
             Iterable<Result<Item>> results = minioClient.listObjects(
                     ListObjectsArgs.builder()
                             .bucket(minioConfig.getBucket())
@@ -242,13 +250,13 @@ public class MinioStorage implements ObjectStorage {
                             .build()
             );
 
-            for(Result<Item> result :  results){
+            for (Result<Item> result : results) {
                 Item item = result.get();
                 deleteObject(item.objectName());
             }
             deleteObject(dirPath);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             throw new StorageException(DELETE_DIR_ERROR_MESSAGE + dirPath, e);
         }
     }
@@ -263,7 +271,7 @@ public class MinioStorage implements ObjectStorage {
                             .object(objectPath)
                             .build()
             );
-        } catch (Exception e){
+        } catch (Exception e) {
             throw new StorageException(DELETE_OBJECT_ERROR_MESSAGE + objectPath, e);
         }
     }
@@ -273,45 +281,45 @@ public class MinioStorage implements ObjectStorage {
 
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 
-       try {
+        try {
 
-           Iterable<Result<Item>> results = minioClient.listObjects(
-                   ListObjectsArgs.builder()
-                           .bucket(minioConfig.getBucket())
-                           .prefix(path)
-                           .recursive(true)
-                           .build()
-           );
+            Iterable<Result<Item>> results = minioClient.listObjects(
+                    ListObjectsArgs.builder()
+                            .bucket(minioConfig.getBucket())
+                            .prefix(path)
+                            .recursive(true)
+                            .build()
+            );
 
-           if (!results.iterator().hasNext()) {
-               throw new ResourceNotFoundException(
-                       DIRECTORY_NOT_FOUND_MESSAGE
-               );
-           }
+            if (!results.iterator().hasNext()) {
+                throw new ResourceNotFoundException(
+                        DIRECTORY_NOT_FOUND_MESSAGE
+                );
+            }
 
-           try (ZipOutputStream zipOutputStream = new ZipOutputStream(byteArrayOutputStream)) {
+            try (ZipOutputStream zipOutputStream = new ZipOutputStream(byteArrayOutputStream)) {
 
-               for (Result<Item> result : results) {
-                   Item item = result.get();
-                   String objectName = item.objectName();
+                for (Result<Item> result : results) {
+                    Item item = result.get();
+                    String objectName = item.objectName();
 
-                   String relativePath = objectName.substring(path.length());
+                    String relativePath = objectName.substring(path.length());
 
-                   ZipEntry zipEntry = new ZipEntry(relativePath);
+                    ZipEntry zipEntry = new ZipEntry(relativePath);
 
-                   zipOutputStream.putNextEntry(zipEntry);
+                    zipOutputStream.putNextEntry(zipEntry);
 
-                   try (InputStream inputStream = downloadFile(objectName).getInputStream()) {
-                       inputStream.transferTo(zipOutputStream);
-                   }
-                   zipOutputStream.closeEntry();
-               }
-           }
-       } catch (ResourceNotFoundException e){
-           throw e;
-       } catch (Exception e){
-           throw new StorageException(DOWNLOAD_FAILED_MESSAGE + path, e);
-       }
+                    try (InputStream inputStream = downloadFile(objectName).getInputStream()) {
+                        inputStream.transferTo(zipOutputStream);
+                    }
+                    zipOutputStream.closeEntry();
+                }
+            }
+        } catch (ResourceNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new StorageException(DOWNLOAD_FAILED_MESSAGE + path, e);
+        }
         return new ByteArrayResource(byteArrayOutputStream.toByteArray());
     }
 
@@ -337,20 +345,19 @@ public class MinioStorage implements ObjectStorage {
             }
             iterator.next().get();
 
-            return resourceMapper.toDirectoryResponse(path.substring(path.indexOf("/")));
+            return resourceMapper.toDirectoryResponse(path);
 
-        } catch (ResourceNotFoundException e){
+        } catch (ResourceNotFoundException e) {
             throw e;
-        } catch (Exception e){
+        } catch (Exception e) {
             throw new StorageException(GET_DIR_INFO_FAILED_MESSAGE, e);
         }
-
     }
 
     @Override
-    public List<ResourceResponse> getContentByDirectory(String path)  {
+    public List<ResourceResponse> getContentByDirectory(String path) {
 
-        List<ResourceResponse> resources;
+        List<ResourceResponse> resources = new ArrayList<>();
 
         try {
             Iterable<Result<Item>> results = minioClient.listObjects(
@@ -361,44 +368,65 @@ public class MinioStorage implements ObjectStorage {
                             .build()
             );
 
-            resources = new ArrayList<>();
-
             for (Result<Item> result : results) {
 
                 Item item = result.get();
                 String absolutePath = item.objectName();
 
-                if(absolutePath.equals(path)){
+                if (absolutePath.equals(path)) {
                     continue;
                 }
 
-                String normalizePathName = absolutePath.substring(absolutePath.indexOf("/") + 1);
-
+                int rootSeparator = absolutePath.indexOf("/") + 1;
+                String relativePath = absolutePath.substring(rootSeparator);
 
                 if (item.isDir()) {
+
+                    String directoryPath = relativePath.substring(
+                            0, relativePath.length() - 1
+                    );
+
+                    int lastSeparator = directoryPath.lastIndexOf("/");
+                    String directoryName = directoryPath.substring(lastSeparator + 1);
+
+                    String parentPath = lastSeparator >= 0
+                            ? directoryPath.substring(0, lastSeparator + 1)
+                            : "";
+
                     resources.add(
                             DirectoryResponse.builder()
-                                    .path(normalizePathName)
+                                    .name(directoryName)
+                                    .path(parentPath)
                                     .type(DIRECTORY)
-                                    .build());
+                                    .build()
+                    );
+
                 } else {
 
-                    String fileName = normalizePathName.substring(normalizePathName.lastIndexOf("/") + 1);
-                    String parentPath = normalizePathName.substring(0, normalizePathName.lastIndexOf("/"));
+                    int lastSeparator = relativePath.lastIndexOf("/");
+
+                    String fileName = relativePath.substring(lastSeparator + 1);
+
+                    String parentPath = lastSeparator >= 0
+                            ? relativePath.substring(0, lastSeparator + 1)
+                            : "";
 
                     resources.add(
                             FileResponse.builder()
-                                    .path(parentPath)
                                     .name(fileName)
+                                    .path(parentPath)
                                     .size(item.size())
                                     .type(FILE)
-                                    .build());
+                                    .build()
+                    );
                 }
             }
-        } catch (Exception e){
-            throw new StorageException(e.getMessage());
+
+        } catch (Exception e) {
+            throw new StorageException(GET_DIR_INFO_FAILED_MESSAGE, e);
         }
-      return resources;
+
+        return resources;
     }
 
 
@@ -426,15 +454,15 @@ public class MinioStorage implements ObjectStorage {
     }
 
     @Override
-    public boolean resourceExists(String resourcePath){
-        if(resourcePath.endsWith("/")){
+    public boolean resourceExists(String resourcePath) {
+        if (resourcePath.endsWith("/")) {
             return directoryExists(resourcePath);
         } else {
             return fileExists(resourcePath);
         }
     }
 
-    private boolean fileExists(String filePath){
+    private boolean fileExists(String filePath) {
         try {
             minioClient.statObject(
                     StatObjectArgs.builder()
@@ -447,7 +475,7 @@ public class MinioStorage implements ObjectStorage {
             if ("NoSuchKey".equals(e.errorResponse().code())) {
                 return false;
             }
-            throw new StorageException(RESOURCE_AVAILABILITY_RETRIEVAL_ERROR);
+            throw new StorageException(FILE_EXIST_INFO_RETRIEVAL_FAILED, e);
         } catch (Exception e) {
             throw new StorageException(FILE_EXIST_INFO_RETRIEVAL_FAILED, e);
         }
@@ -457,7 +485,7 @@ public class MinioStorage implements ObjectStorage {
     public DirectoryResponse createDirectory(String path) {
 
         try {
-          minioClient.putObject(
+            minioClient.putObject(
                     PutObjectArgs.builder()
                             .bucket(minioConfig.getBucket())
                             .object(path)
@@ -468,7 +496,7 @@ public class MinioStorage implements ObjectStorage {
                             )
                             .build());
 
-          return resourceMapper.toDirectoryResponse(path.substring(path.indexOf("/")+1));
+            return resourceMapper.toDirectoryResponse(path);
 
         } catch (Exception e) {
             throw new StorageException(
@@ -479,7 +507,8 @@ public class MinioStorage implements ObjectStorage {
     }
 
     @Override
-    public List<ResourceResponse> searchResources(String query, String userRoot)  {
+    public List<ResourceResponse> searchResources(String query, String userRoot) {
+
         try {
             Iterable<Result<Item>> results = minioClient.listObjects(
                     ListObjectsArgs.builder()
@@ -489,51 +518,108 @@ public class MinioStorage implements ObjectStorage {
                             .build()
             );
 
-
             List<ResourceResponse> foundResources = new ArrayList<>();
+
+            String normalizedQuery = query.toLowerCase();
 
             for (Result<Item> result : results) {
 
                 Item item = result.get();
 
                 String absolutePath = item.objectName();
-                String normalizePathName = absolutePath.substring(absolutePath.indexOf("/") + 1);
 
-                if (normalizePathName.endsWith("/") && normalizePathName.toLowerCase().contains(query.toLowerCase())) {
-                    foundResources.add(DirectoryResponse.builder()
-                            .path(normalizePathName)
-                            .type(DIRECTORY)
-                            .build());
+                String relativePath = absolutePath.substring(userRoot.length());
+
+                // Обрабатываем директории.
+                if (relativePath.endsWith("/")) {
+
+                    String directoryName = relativePath.substring(
+                            relativePath.substring(0, relativePath.length() - 1)
+                                    .lastIndexOf("/") + 1,
+                            relativePath.length() - 1
+                    );
+
+                    boolean hasContent = false;
+
+                    for (Result<Item> child : minioClient.listObjects(
+                            ListObjectsArgs.builder()
+                                    .bucket(minioConfig.getBucket())
+                                    .prefix(absolutePath)
+                                    .recursive(true)
+                                    .build()
+                    )) {
+                        Item childItem = child.get();
+
+                        if (!childItem.objectName().equals(absolutePath)) {
+                            hasContent = true;
+                            break;
+                        }
+                    }
+
+                    if (!hasContent) {
+                        continue;
+                    }
+
+                    if (directoryName.toLowerCase().contains(normalizedQuery)) {
+
+                        int lastSeparator = relativePath.lastIndexOf(
+                                "/", relativePath.length() - 2
+                        );
+
+                        String parentPath = lastSeparator >= 0
+                                ? relativePath.substring(0, lastSeparator + 1)
+                                : "";
+
+                        foundResources.add(
+                                DirectoryResponse.builder()
+                                        .name(directoryName)
+                                        .path(parentPath)
+                                        .type(DIRECTORY)
+                                        .build()
+                        );
+                    }
+
                     continue;
                 }
 
-                String fileName = normalizePathName.substring(normalizePathName.lastIndexOf("/") + 1);
-                String parentPath = normalizePathName.substring(0, normalizePathName.lastIndexOf("/"));
+                int lastSeparator = relativePath.lastIndexOf("/");
 
-                Long size = !(item.size() == 0) ? item.size() : null;
+                String fileName = relativePath.substring(lastSeparator + 1);
 
-                if (fileName.toLowerCase().contains(query.toLowerCase())) {
-                    foundResources.add(FileResponse.builder()
-                            .path(parentPath)
-                            .name(fileName)
-                            .size(size)
-                            .type(FILE)
-                            .build());
+                String parentPath = lastSeparator >= 0
+                        ? relativePath.substring(0, lastSeparator + 1)
+                        : "";
+
+                if (fileName.toLowerCase().contains(normalizedQuery)) {
+
+                    foundResources.add(
+                            FileResponse.builder()
+                                    .path(parentPath)
+                                    .name(fileName)
+                                    .size(item.size())
+                                    .type(FILE)
+                                    .build()
+                    );
                 }
             }
+
             if (foundResources.isEmpty()) {
                 throw new ResourceNotFoundException(NO_RESOURCES_FOUND);
             }
+
             return foundResources;
 
-        } catch (ResourceNotFoundException e){
+        } catch (ResourceNotFoundException e) {
             throw e;
         } catch (Exception e) {
-            throw new StorageException(String.format(RESOURCE_LIST_RETRIEVAL_ERROR_TEMPLATE, query), e);
+            throw new StorageException(
+                    String.format(RESOURCE_LIST_RETRIEVAL_ERROR_TEMPLATE, query),
+                    e
+            );
         }
     }
 
-    private boolean directoryExists(String directoryPath){
+    private boolean directoryExists(String directoryPath) {
 
         try {
             Iterable<Result<Item>> results = minioClient.listObjects(
@@ -544,10 +630,23 @@ public class MinioStorage implements ObjectStorage {
                             .maxKeys(1)
                             .build()
             );
-            return results.iterator().hasNext();
+
+            Iterator<Result<Item>> iterator = results.iterator();
+            if (!iterator.hasNext()) {
+                log.debug("Directory does not exist: {}", directoryPath);
+                return false;
+            }
+
+            iterator.next().get();
+            return true;
+        } catch (ErrorResponseException e) {
+            String code = e.errorResponse().code();
+            if ("NoSuchKey".equals(code) || "NoSuchBucket".equals(code)) {
+                return false;
+            }
+            throw new StorageException(FILE_EXIST_INFO_RETRIEVAL_FAILED, e);
         } catch (Exception e) {
-            log.error("An error occurred while checking the uniqueness of the directory");
-            throw new StorageException(String.format(FILE_OR_DIRECTORY_OPERATION_ERROR_TEMPLATE, directoryPath), e);
+            throw new StorageException(FILE_EXIST_INFO_RETRIEVAL_FAILED, e);
         }
     }
 }

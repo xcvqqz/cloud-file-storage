@@ -4,7 +4,6 @@ package io.github.xcvqqz.cloud_file_storage;
 import io.github.xcvqqz.cloud_file_storage.entity.Role;
 import io.github.xcvqqz.cloud_file_storage.entity.RoleName;
 import io.github.xcvqqz.cloud_file_storage.entity.User;
-import io.github.xcvqqz.cloud_file_storage.exception.RolesNotFoundException;
 import io.github.xcvqqz.cloud_file_storage.repository.RoleRepository;
 import io.github.xcvqqz.cloud_file_storage.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -61,11 +60,11 @@ public class DataInitializer implements CommandLineRunner {
     private User createAdminUserIfNotExist(Set<Role> roles) {
 
         return userRepository
-                .findByName(adminName)
+                .findByUsername(adminName)
                 .orElseGet(() -> {
                     User newUser = User
                             .builder()
-                            .name(adminName)
+                            .username(adminName)
                             .password(passwordEncoder.encode(adminPassword))
                             .roles(new HashSet<>(roles))
                             .build();

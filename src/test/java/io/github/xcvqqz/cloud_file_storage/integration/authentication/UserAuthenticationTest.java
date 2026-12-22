@@ -94,7 +94,7 @@ public class UserAuthenticationTest extends AbstractIntegrationTest {
 
 
     private Map<String, String> createAuthenticationRequest(String name, String password){
-        return Map.of("name", name,
+        return Map.of("username", name,
                 "password", password);
     }
 

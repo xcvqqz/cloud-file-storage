@@ -21,7 +21,7 @@ public class DeleteResourceService {
     public void delete(ResourceRequest request){
 
         resourcePathValidator.validate(request);
-        String path = pathResolver.resolve(request);
+        String path = pathResolver.resolve(request.path());
 
         ResourceResponse response = minioStorage.getResourceInfo(path);
 

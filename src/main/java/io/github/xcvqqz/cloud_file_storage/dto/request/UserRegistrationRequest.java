@@ -8,7 +8,7 @@ public record UserRegistrationRequest(
 
         @NotBlank(message = "login shouldn't empty or null")
         @Size(min = 3, max = 30, message = "login should be min 3 and less 30 symbol")
-        String name,
+        String username,
 
 
         @NotBlank(message = "password shouldn't empty or null")

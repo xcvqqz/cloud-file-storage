@@ -31,8 +31,8 @@ public class MoveOrRenameResourceService {
         resourcePathValidator.validate(from);
         resourcePathValidator.validate(to);
 
-        String fromPath = pathResolver.resolve(from);
-        String toPath = pathResolver.resolve(to);
+        String fromPath = pathResolver.resolve(from.path());
+        String toPath = pathResolver.resolve(to.path());
 
         ResourceResponse response;
 

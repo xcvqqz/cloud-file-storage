@@ -36,7 +36,7 @@ public class TestDataFactory {
 
     private User buildTestUser(){
        User user = User.builder()
-                .name(TEST_USER_NAME)
+                .username(TEST_USER_NAME)
                 .password(passwordEncoder.encode(TEST_USER_PASSWORD))
                 .roles(new HashSet<>(Collections.singleton(findOrCreateUserRole())))
                 .build();
@@ -59,8 +59,8 @@ public class TestDataFactory {
         roleRepository.deleteAll();
     }
 
-    public RequestPostProcessor mockUserAs(String name, String... roles) {
-        return user(name).password("password").roles(roles);
+    public RequestPostProcessor mockUserAs(String username, String... roles) {
+        return user(username).password("password").roles(roles);
     }
 
     public String getTestUsername() {

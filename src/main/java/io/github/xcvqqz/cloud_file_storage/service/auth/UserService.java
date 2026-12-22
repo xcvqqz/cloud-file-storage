@@ -12,9 +12,7 @@ import io.github.xcvqqz.cloud_file_storage.mapper.AuthMapper;
 import io.github.xcvqqz.cloud_file_storage.repository.RoleRepository;
 import io.github.xcvqqz.cloud_file_storage.repository.UserRepository;
 import io.github.xcvqqz.cloud_file_storage.security.UserDetailsImpl;
-import io.github.xcvqqz.cloud_file_storage.security.UserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -47,7 +45,7 @@ public class UserService {
 
         User newUser = User
                 .builder()
-                .name(userRegistrationRequest.name())
+                .username(userRegistrationRequest.username())
                 .password(passwordEncoder.encode(userRegistrationRequest.password()))
                 .roles(setDefaultRole())
                 .build();
@@ -95,7 +93,7 @@ public class UserService {
 //
 //        Authentication authentication = authenticationManager.authenticate(
 //                new UsernamePasswordAuthenticationToken(
-//                        userAuthenticationRequest.name(),
+//                        userAuthenticationRequest.username(),
 //                        userAuthenticationRequest.password()
 //                ));
 //

@@ -22,8 +22,11 @@ public class SearchResourceService {
 
     public List<ResourceResponse> search(ResourceRequest request) {
 
-        String path = request.path();
-        String resolvePrefix = pathResolver.resolve(request).substring(0, path.indexOf("/") + 1);
-        return minioStorage.searchResources(path, resolvePrefix);
+        String query = request.path();
+
+        String userRoot = pathResolver.getUserRootPrefix();
+
+        return minioStorage.searchResources(query, userRoot);
+
     }
 }

@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 public class CreateDirectoryService {   //+
 
     private static final String FOLDER_ALREADY_EXISTS_MSG =
-            "folder with name %s already exists. Conflict";
+            "folder with username %s already exists. Conflict";
 
     private final MinioStorage minioStorage;
     private final ResourcePathResolver pathResolver;
@@ -25,13 +25,13 @@ public class CreateDirectoryService {   //+
 
         pathValidator.validate(request);
 
-        String path = pathResolver.resolve(request);
+        String path = pathResolver.resolve(request.path());
         path = path.endsWith("/") ? path : path + "/";
 
-        if (minioStorage.resourceExists(path)){
-            throw new ResourceAlreadyExistsException(
-                    String.format(FOLDER_ALREADY_EXISTS_MSG, path.substring(path.indexOf("/")+1)));
-        }
+            if (minioStorage.resourceExists(path)) {
+                throw new ResourceAlreadyExistsException(
+                        String.format(FOLDER_ALREADY_EXISTS_MSG, path.substring(path.indexOf("/") + 1)));
+            }
 
         return minioStorage.createDirectory(path);
 

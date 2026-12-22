@@ -36,9 +36,9 @@ public class ResourceController {
     }
 
     @PostMapping
-    public ResponseEntity<ResourceResponse> upload(@ModelAttribute ResourceRequest request,
-                                                   @RequestParam("file") MultipartFile file){
-        return ResponseEntity.status(HttpStatus.CREATED).body(uploadResourceService.upload(request, file));
+    public ResponseEntity<List<ResourceResponse>> upload(@ModelAttribute ResourceRequest request,
+                                                         @RequestParam("object") List<MultipartFile> objects){
+        return ResponseEntity.status(HttpStatus.CREATED).body(uploadResourceService.upload(request, objects));
     }
 
     @GetMapping("/download")
@@ -63,7 +63,7 @@ public class ResourceController {
 
     @PostMapping("/move")
     public ResponseEntity<ResourceResponse> move(@ModelAttribute("from") ResourceRequest from,
-                                  @ModelAttribute("to") ResourceRequest to) {
+                                                 @ModelAttribute("to") ResourceRequest to) {
         return ResponseEntity.status(HttpStatus.OK).body(moveOrRenameResourceService.moveOrRename(from, to));
     }
 

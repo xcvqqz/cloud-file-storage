@@ -34,7 +34,7 @@ public class UserRegistrationTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("testname"))
+                .andExpect(jsonPath("$.username").value("testname"))
                 .andExpect(jsonPath("$.roles[0]").value("USER"))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
@@ -71,8 +71,8 @@ public class UserRegistrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.message").value("login should be min 3 and less 30 symbol"));
     }
 
-    private Map<String, String> createRegistrationRequest(String name, String password, String confirmPassword){
-        return Map.of("name", name,
+    private Map<String, String> createRegistrationRequest(String username, String password, String confirmPassword){
+        return Map.of("username", username,
                 "password", password,
                 "confirmPassword", confirmPassword);
     }

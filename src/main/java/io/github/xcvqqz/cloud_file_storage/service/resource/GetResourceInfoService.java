@@ -21,7 +21,7 @@ public class GetResourceInfoService {
 
         resourcePathValidator.validate(request);
 
-        String path = pathResolver.resolve(request);
+        String path = pathResolver.resolve(request.path());
         return minioStorage.getResourceInfo(path);
 
     }

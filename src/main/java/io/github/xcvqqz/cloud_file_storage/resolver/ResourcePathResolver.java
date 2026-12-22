@@ -15,30 +15,33 @@ public class ResourcePathResolver {
 
     private final UserService userService;
 
-    public String resolve(ResourceRequest request){
-
-       Long userId = userService.getCurrentUserId();
+    public String resolve(String folderPath){
 
        return String.format(
                 "user-%d-files/%s",
-                userId,
-                request.path());
+               userService.getCurrentUserId(),
+                folderPath);
+    }
+
+    public String getUserRootPrefix(){
+        return String.format(
+                "user-%d-files/",
+                userService.getCurrentUserId());
     }
 
 
-    public String resolve(ResourceRequest request, MultipartFile multipartFile){
+    public String resolve(String folderPath, String originalFilename){
 
-        Long userId = userService.getCurrentUserId();
-
-        String folderPath = request.path().endsWith("/") ?
-                            request.path()  :
-                            request.path() + "/";
+        if (!folderPath.endsWith("/")) {
+            folderPath += "/";
+        }
 
         return String.format(
-                "user-%d-files/%s/%s",
-                userId,
+                "user-%d-files/%s%s",
+                userService.getCurrentUserId(),
                 folderPath,
-                multipartFile.getOriginalFilename());
+                originalFilename
+        );
     }
 
 

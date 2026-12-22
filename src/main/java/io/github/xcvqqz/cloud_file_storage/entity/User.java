@@ -15,7 +15,7 @@ import java.util.Set;
 @Entity
 @Table(name = "users",
 uniqueConstraints = {
-        @UniqueConstraint(name = "uk_name_user", columnNames = "name")
+        @UniqueConstraint(name = "uk_username_user", columnNames = "username")
 })
 public class User {
 
@@ -25,7 +25,7 @@ public class User {
     private Long id;
 
     @Column(length = 30, nullable = false, unique = true, updatable = false)
-    private String name;
+    private String username;
 
     @Column(length = 255, nullable = false)
     private String password;

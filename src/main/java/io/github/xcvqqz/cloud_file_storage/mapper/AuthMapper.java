@@ -17,11 +17,10 @@ import java.util.stream.Collectors;
 @Mapper(componentModel = "spring")
 public interface AuthMapper {
 
-    @Mapping(source = "name", target = "name")
+    @Mapping(expression = "java(authentication.getName())", target = "username")
     @Mapping(source = "authorities", target = "roles")
     UserAuthenticationResponse authenticationToResponse(Authentication authentication);
 
-    @Mapping(source = "username", target = "name")
     @Mapping(source = "authorities", target = "roles")
     UserAuthenticationResponse userDetailsToResponse(UserDetails userDetails);
 

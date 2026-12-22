@@ -20,21 +20,37 @@ public interface ResourceMapper {
     @Mapping(target = "type", constant = "FILE")
     FileResponse toFileResponse(String path, StatObjectResponse response);
 
-    @Mapping(target = "path", source = "path")
+    @Mapping(target = "name", source = "path", qualifiedByName = "fileName")
+    @Mapping(target = "path", source = "path", qualifiedByName = "parentPath")
     @Mapping(target = "type", constant = "DIRECTORY")
     DirectoryResponse toDirectoryResponse(String path);
 
     @Named("fileName")
     default String getFileName(String path) {
-        int lastSlash = path.lastIndexOf('/');
-        return path.substring(lastSlash + 1);
+        String normalizedPath = path.endsWith("/")
+                ? path.substring(0, path.length() - 1)
+                : path;
+
+        int lastSlash = normalizedPath.lastIndexOf('/');
+
+        return normalizedPath.substring(lastSlash + 1);
     }
 
     @Named("parentPath")
     default String getParentPath(String path) {
-        int lastSlash = path.lastIndexOf('/');
-        return lastSlash < 0 ? "" : path.substring(0, lastSlash + 1);
+        String normalizedPath = path.endsWith("/")
+                ? path.substring(0, path.length() - 1)
+                : path;
+
+        String userRoot = normalizedPath.substring(
+                0, normalizedPath.indexOf('/') + 1
+        );
+
+        int lastSlash = normalizedPath.lastIndexOf('/');
+
+        return lastSlash < 0
+                ? ""
+                : normalizedPath.substring(userRoot.length(), lastSlash + 1);
+
     }
-
 }
-

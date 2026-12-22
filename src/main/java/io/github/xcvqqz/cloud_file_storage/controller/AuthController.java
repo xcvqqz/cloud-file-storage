@@ -37,7 +37,7 @@ public class AuthController {
                 .body(
                         authService.authenticateUser(
                                 new UserAuthenticationRequest(
-                                        userRegistrationRequest.name(),
+                                        userRegistrationRequest.username(),
                                         userRegistrationRequest.password()
                                 ),
                                 request,

@@ -13,6 +13,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 public class ResourceResponse {
 
+    private String name;
     private String path;
     private ResourceType type;
 

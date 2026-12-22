@@ -11,7 +11,6 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 public class FileResponse extends ResourceResponse {
 
-   private String name;
    private long size;
 
 }
