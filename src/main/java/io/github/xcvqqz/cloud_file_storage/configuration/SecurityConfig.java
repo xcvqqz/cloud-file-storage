@@ -1,6 +1,5 @@
 package io.github.xcvqqz.cloud_file_storage.configuration;
 
-
 import io.github.xcvqqz.cloud_file_storage.security.UserDetailsServiceImpl;
 import io.github.xcvqqz.cloud_file_storage.security.handler.CustomAccessDeniedHandler;
 import io.github.xcvqqz.cloud_file_storage.security.handler.CustomAuthenticationEntryPoint;
@@ -27,7 +26,6 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
-
 
 @Configuration
 @EnableWebSecurity
@@ -63,7 +61,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/resource/**").authenticated()
                         .requestMatchers("/api/admin/**").hasAnyAuthority("ADMIN")
                         .requestMatchers("/api/user/**").hasAnyAuthority("USER")
-
                         .anyRequest().permitAll())
 
                 .exceptionHandling(exception ->
@@ -131,8 +128,4 @@ public class SecurityConfig {
             AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
-
-
 }
-
-

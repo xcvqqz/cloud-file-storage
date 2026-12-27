@@ -13,7 +13,7 @@ import java.io.IOException;
 public class CustomLogoutSuccessHandler implements LogoutSuccessHandler {
 
     @Override
-    public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
+    public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
 
         if(authentication == null || !authentication.isAuthenticated()){
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

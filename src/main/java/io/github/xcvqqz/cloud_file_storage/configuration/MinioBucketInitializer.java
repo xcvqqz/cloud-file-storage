@@ -1,4 +1,4 @@
-package io.github.xcvqqz.cloud_file_storage;
+package io.github.xcvqqz.cloud_file_storage.configuration;
 
 import io.minio.BucketExistsArgs;
 import io.minio.MakeBucketArgs;

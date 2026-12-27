@@ -35,7 +35,6 @@ public class ResourcePathValidator {
         validateSegments(requestPath);
         validateInvalidCharacters(requestPath);
 
-
     }
 
     private void validateNotNull(String path) {

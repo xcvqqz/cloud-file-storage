@@ -38,9 +38,7 @@ services:
       - .env
     ports:
       - "8080:8080"
-      - "5005:5005"
     environment:
-      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
       DB_URL: "jdbc:postgresql://postgres:5432/${POSTGRES_DB}"
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}

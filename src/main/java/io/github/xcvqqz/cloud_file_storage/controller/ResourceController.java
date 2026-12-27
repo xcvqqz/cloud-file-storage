@@ -77,5 +77,4 @@ public class ResourceController {
         deleteResourcesService.delete(request);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
-
 }

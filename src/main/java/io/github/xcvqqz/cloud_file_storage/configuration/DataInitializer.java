@@ -1,5 +1,4 @@
-package io.github.xcvqqz.cloud_file_storage;
-
+package io.github.xcvqqz.cloud_file_storage.configuration;
 
 import io.github.xcvqqz.cloud_file_storage.entity.Role;
 import io.github.xcvqqz.cloud_file_storage.entity.RoleName;
@@ -73,6 +72,4 @@ public class DataInitializer implements CommandLineRunner {
 
                 });
     }
-
-
 }

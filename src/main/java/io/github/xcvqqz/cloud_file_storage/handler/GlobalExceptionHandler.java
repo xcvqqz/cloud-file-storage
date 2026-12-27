@@ -31,7 +31,6 @@ public class GlobalExceptionHandler {
     private static final String FORBIDDEN_ERROR_MESSAGE = "You are not authorized to access this profile";
     private static final String INTERNAL_SERVER_ERROR_MESSAGE = "An unexpected error occurred. Please try again later";
     private static final String CONFLICT_ERROR_MESSAGE = "Conflict — you may be trying to create an entity or user that already exists.";
-    private static final String ENTITY_NOT_FOUND_MESSAGE = "Entity not found";
 
     @ExceptionHandler({RolesNotFoundException.class,
             ResourceNotFoundException.class})

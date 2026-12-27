@@ -1,6 +1,5 @@
 package io.github.xcvqqz.cloud_file_storage.controller;
 
-
 import io.github.xcvqqz.cloud_file_storage.dto.request.ResourceRequest;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.DirectoryResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.ResourceResponse;
@@ -30,5 +29,4 @@ public class DirectoryController {
     public ResponseEntity<List<ResourceResponse>> getDirectoryContents(@ModelAttribute ResourceRequest path){
         return ResponseEntity.status(HttpStatus.OK).body(getDirectoryContentsService.getContentsInfo(path));
     }
-
 }
