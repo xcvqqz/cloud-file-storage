@@ -1,10 +1,9 @@
-package io.github.xcvqqz.cloud_file_storage.utils;
+package io.github.xcvqqz.cloud_file_storage.configuration;
 
 
 import io.github.xcvqqz.cloud_file_storage.entity.Role;
 import io.github.xcvqqz.cloud_file_storage.entity.RoleName;
 import io.github.xcvqqz.cloud_file_storage.entity.User;
-import io.github.xcvqqz.cloud_file_storage.exception.RolesNotFoundException;
 import io.github.xcvqqz.cloud_file_storage.repository.RoleRepository;
 import io.github.xcvqqz.cloud_file_storage.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +13,6 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Set;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 

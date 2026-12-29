@@ -31,12 +31,5 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
 
-//        registry.add("minio.access-key", () -> "test-access-key");
-//        registry.add("minio.secret-key", () -> "test-secret-key");
-//        registry.add("minio.endpoint", () -> "http://localhost:9000");
-//        registry.add("minio.bucket", () -> "test-bucket");
-
     }
-
-
 }

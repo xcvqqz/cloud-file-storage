@@ -1,4 +1,4 @@
-package io.github.xcvqqz.cloud_file_storage.configuration;
+package io.github.xcvqqz.cloud_file_storage.configuration.minio;
 
 import io.minio.MinioClient;
 import lombok.Getter;

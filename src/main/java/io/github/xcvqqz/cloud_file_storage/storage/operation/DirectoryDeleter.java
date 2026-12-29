@@ -1,13 +1,12 @@
 package io.github.xcvqqz.cloud_file_storage.storage.operation;
 
-import io.github.xcvqqz.cloud_file_storage.configuration.MinioConfig;
+import io.github.xcvqqz.cloud_file_storage.configuration.minio.MinioConfig;
 import io.github.xcvqqz.cloud_file_storage.exception.StorageException;
 import io.github.xcvqqz.cloud_file_storage.mapper.ResourceMapper;
 import io.minio.ListObjectsArgs;
 import io.minio.MinioClient;
 import io.minio.Result;
 import io.minio.messages.Item;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component

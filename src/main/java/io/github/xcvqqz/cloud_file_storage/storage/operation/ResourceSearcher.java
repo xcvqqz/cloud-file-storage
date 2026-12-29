@@ -1,6 +1,6 @@
 package io.github.xcvqqz.cloud_file_storage.storage.operation;
 
-import io.github.xcvqqz.cloud_file_storage.configuration.MinioConfig;
+import io.github.xcvqqz.cloud_file_storage.configuration.minio.MinioConfig;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.DirectoryResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.FileResponse;
 import io.github.xcvqqz.cloud_file_storage.dto.response.resource.ResourceResponse;
